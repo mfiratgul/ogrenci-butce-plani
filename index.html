@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c2410c">
+  <meta name="description" content="Öğrenciler için gelir, harcama ve birikim takip uygulaması.">
+  <meta name="application-name" content="Öğrenci Bütçe Takibi">
+  <meta name="apple-mobile-web-app-title" content="Öğrenci Bütçe Takibi">
+  <title>Öğrenci Bütçe Takibi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+
+  <header class="app-header">
+    <div class="container">
+      <h1 class="app-title"><span aria-hidden="true">🎒</span> Öğrenci Bütçe Takibi</h1>
+      <p class="app-tagline">Gelirini, harcamalarını ve birikimini tek yerden takip et.</p>
+    </div>
+  </header>
+
+  <nav class="action-bar" aria-label="Hızlı işlemler">
+    <div class="container action-bar-inner">
+      <button type="button" class="btn btn-expense" data-open="harcama">
+        <span class="btn-icon" aria-hidden="true">−</span> Harcama ekle
+      </button>
+      <button type="button" class="btn btn-income" data-open="gelir">
+        <span class="btn-icon" aria-hidden="true">+</span> Gelir ekle
+      </button>
+    </div>
+  </nav>
+
+  <main id="main" class="container" tabindex="-1">
+    <p id="storage-warning" class="notice notice--warning" role="alert" hidden></p>
+
+    <!-- Özet kartları -->
+    <section class="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title" class="visually-hidden">Bütçe özeti</h2>
+      <div class="summary-grid">
+        <article class="card summary-card summary-card--income">
+          <h3 class="summary-label"><span class="summary-icon" aria-hidden="true">💰</span> Gelen para</h3>
+          <p class="summary-amount" id="sum-income">₺0,00</p>
+          <p class="summary-note">Eklediğin tüm gelirler</p>
+        </article>
+
+        <article class="card summary-card summary-card--expense">
+          <h3 class="summary-label"><span class="summary-icon" aria-hidden="true">🧾</span> Toplam harcanan para</h3>
+          <p class="summary-amount" id="sum-expense">₺0,00</p>
+          <p class="summary-note">Eklediğin tüm harcamalar</p>
+        </article>
+
+        <article class="card summary-card summary-card--savings">
+          <h3 class="summary-label"><span class="summary-icon" aria-hidden="true">🐷</span> Birikim</h3>
+          <p class="summary-amount" id="sum-savings">₺0,00</p>
+          <button type="button" class="btn btn-small btn-outline" id="savings-button">Birikimi güncelle</button>
+        </article>
+
+        <article class="card summary-card summary-card--remaining" id="remaining-card" aria-describedby="remaining-status">
+          <h3 class="summary-label"><span class="summary-icon" aria-hidden="true">👛</span> Kalan harcanabilir para</h3>
+          <p class="summary-amount" id="sum-remaining">₺0,00</p>
+          <p class="remaining-status" id="remaining-status"></p>
+          <p class="summary-note">Hesap: Gelen para − Toplam harcanan − Birikim</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <!-- İşlemler -->
+      <section class="card panel" aria-labelledby="tx-title">
+        <div class="panel-header">
+          <h2 id="tx-title" tabindex="-1">İşlemler</h2>
+          <fieldset class="segmented" id="filter-group">
+            <legend class="visually-hidden">Gösterilecek işlemler</legend>
+            <input type="radio" name="filter" id="filter-all" value="tumu" checked>
+            <label for="filter-all">Tümü</label>
+            <input type="radio" name="filter" id="filter-income" value="gelir">
+            <label for="filter-income">Gelirler</label>
+            <input type="radio" name="filter" id="filter-expense" value="harcama">
+            <label for="filter-expense">Harcamalar</label>
+          </fieldset>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-emoji" aria-hidden="true">🌱</p>
+          <h3>Henüz hiç işlem yok</h3>
+          <ol class="empty-steps">
+            <li><strong>Gelir ekle</strong> ile bu ay eline geçen parayı (burs, harçlık, maaş…) kaydet.</li>
+            <li>İstersen <strong>Birikimi güncelle</strong> ile kenara ayırdığın tutarı yaz.</li>
+            <li>Para harcadıkça <strong>Harcama ekle</strong> ile tutarı ve kategorisini gir.</li>
+          </ol>
+          <p>Özet kartları ne kadar harcanabilir paran kaldığını otomatik hesaplar.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-income" data-open="gelir">
+              <span class="btn-icon" aria-hidden="true">+</span> İlk gelirini ekle
+            </button>
+          </div>
+        </div>
+
+        <p id="filter-empty" class="muted" hidden></p>
+        <div id="tx-list"></div>
+      </section>
+
+      <!-- Kategori toplamları -->
+      <section class="card panel" aria-labelledby="cat-title">
+        <div class="panel-header">
+          <h2 id="cat-title">Kategorilere göre harcamalar</h2>
+        </div>
+        <p id="cat-empty" class="muted" hidden>Henüz harcama yok. Harcama ekledikçe her kategorinin toplamı burada görünecek.</p>
+        <ul class="category-list" id="category-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer container">
+    <p>Verilerin yalnızca bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez.</p>
+  </footer>
+
+  <!-- Gelir / harcama formu -->
+  <dialog id="tx-dialog" class="dialog" aria-labelledby="tx-dialog-title">
+    <form id="tx-form" class="dialog-form" novalidate>
+      <div class="dialog-header">
+        <h2 id="tx-dialog-title">Harcama ekle</h2>
+        <button type="button" class="icon-button" data-close aria-label="Pencereyi kapat">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="tx-amount">Tutar (₺)</label>
+        <div class="input-affix">
+          <span class="affix" aria-hidden="true">₺</span>
+          <input id="tx-amount" name="amount" type="text" inputmode="decimal" autocomplete="off"
+                 aria-describedby="tx-amount-hint tx-amount-error" aria-required="true">
+        </div>
+        <p class="hint" id="tx-amount-hint">Örnek: 150 veya 89,90</p>
+        <p class="field-error" id="tx-amount-error"></p>
+      </div>
+
+      <div class="field" id="tx-category-field">
+        <label for="tx-category">Kategori</label>
+        <select id="tx-category" name="category" aria-describedby="tx-category-error" aria-required="true">
+          <option value="">Bir kategori seç…</option>
+        </select>
+        <p class="field-error" id="tx-category-error"></p>
+      </div>
+
+      <div class="field">
+        <label for="tx-date">Tarih</label>
+        <input id="tx-date" name="date" type="date" aria-describedby="tx-date-error" aria-required="true">
+        <p class="field-error" id="tx-date-error"></p>
+      </div>
+
+      <div class="field">
+        <label for="tx-note">Açıklama <span class="optional">(isteğe bağlı)</span></label>
+        <input id="tx-note" name="note" type="text" maxlength="120" autocomplete="off"
+               placeholder="ör. Market alışverişi">
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Vazgeç</button>
+        <button type="submit" class="btn btn-primary" id="tx-submit">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Birikim formu -->
+  <dialog id="savings-dialog" class="dialog" aria-labelledby="savings-dialog-title">
+    <form id="savings-form" class="dialog-form" novalidate>
+      <div class="dialog-header">
+        <h2 id="savings-dialog-title">Birikimi güncelle</h2>
+        <button type="button" class="icon-button" data-close aria-label="Pencereyi kapat">✕</button>
+      </div>
+
+      <p class="current-savings">Şu anki birikimin: <strong id="savings-current">₺0,00</strong></p>
+
+      <fieldset class="field radio-group">
+        <legend>Ne yapmak istiyorsun?</legend>
+        <label class="radio-option">
+          <input type="radio" name="savings-mode" value="ekle" checked>
+          <span>Mevcut birikime ekle</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="savings-mode" value="ayarla">
+          <span>Birikimi yeni tutarla değiştir</span>
+        </label>
+      </fieldset>
+
+      <div class="field">
+        <label for="savings-amount" id="savings-amount-label">Eklenecek tutar (₺)</label>
+        <div class="input-affix">
+          <span class="affix" aria-hidden="true">₺</span>
+          <input id="savings-amount" type="text" inputmode="decimal" autocomplete="off"
+                 aria-describedby="savings-amount-hint savings-amount-error" aria-required="true">
+        </div>
+        <p class="hint" id="savings-amount-hint">Örnek: 500 veya 250,50</p>
+        <p class="field-error" id="savings-amount-error"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Vazgeç</button>
+        <button type="submit" class="btn btn-primary">Birikimi kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Silme onayı -->
+  <dialog id="delete-dialog" class="dialog dialog--small" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-desc">
+    <form id="delete-form" class="dialog-form">
+      <div class="dialog-header">
+        <h2 id="delete-dialog-title">İşlemi sil</h2>
+      </div>
+      <p id="delete-dialog-desc">Bu işlemi silmek istediğine emin misin? Bu işlem geri alınamaz.</p>
+      <p class="delete-summary" id="delete-summary"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Vazgeç</button>
+        <button type="submit" class="btn btn-danger">Evet, sil</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

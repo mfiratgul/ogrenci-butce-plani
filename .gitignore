@@ -1,0 +1,25 @@
+# Ortam değişkenleri ve gizli bilgiler
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+dist/
+build/
+.cache/
+coverage/
+
+# Yerel araç ve editör ayarları
+.claude/
+.vscode/
+.idea/
+*.local
+*.log
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
